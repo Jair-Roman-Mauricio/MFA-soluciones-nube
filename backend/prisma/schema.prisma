@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tienda {
+  id             Int        @id @default(autoincrement())
+  nombre         String     @db.VarChar(100)
+  ubicacion      String?    @db.VarChar(200)
+  activa         Boolean    @default(true)
+  fecha_creacion DateTime   @default(now())
+
+  usuarios       Usuario[]
+  productos      Producto[]
+
+  @@map("tiendas")
+}
+
+model Usuario {
+  id                Int        @id @default(autoincrement())
+  email             String     @unique @db.VarChar(255)
+  password_hash     String     @db.VarChar(255)
+  nombre_completo   String     @db.VarChar(200)
+  tienda_id         Int?
+  tienda            Tienda?    @relation(fields: [tienda_id], references: [id])
+  
+  mfa_habilitado    Boolean    @default(false)
+  mfa_secret        String?    @db.VarChar(255)
+  
+  activo            Boolean    @default(true)
+  intentos_fallidos Int        @default(0)
+  bloqueado_hasta   DateTime?
+  fecha_creacion    DateTime   @default(now())
+
+  roles             UsuarioRol[]
+  productos_creados Producto[]
+  audit_logs        AuditLog[]
+  roles_asignados   UsuarioRol[] @relation("AsignadorRoles")
+
+  @@map("usuarios")
+}
+
+model Rol {
+  id             Int          @id @default(autoincrement())
+  nombre         String       @unique @db.VarChar(50) // Admin, Gerente, Empleado, Auditor
+  descripcion    String?      @db.Text
+  fecha_creacion DateTime     @default(now())
+
+  usuarios       UsuarioRol[]
+
+  @@map("roles")
+}
+
+model UsuarioRol {
+  id               Int      @id @default(autoincrement())
+  usuario_id       Int
+  rol_id           Int
+  asignado_por_id  Int?
+  fecha_asignacion DateTime @default(now())
+
+  usuario          Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  rol              Rol      @relation(fields: [rol_id], references: [id], onDelete: Restrict)
+  asignado_por     Usuario? @relation("AsignadorRoles", fields: [asignado_por_id], references: [id])
+
+  @@unique([usuario_id, rol_id])
+  @@map("usuario_roles")
+}
+
+model Producto {
+  id                  Int      @id @default(autoincrement())
+  nombre              String   @db.VarChar(200)
+  descripcion         String?  @db.Text
+  precio              Decimal  @db.Decimal(10, 2)
+  stock               Int      @default(0)
+  categoria           String?  @db.VarChar(100)
+  
+  tienda_id           Int?
+  tienda              Tienda?  @relation(fields: [tienda_id], references: [id])
+  
+  es_premium          Boolean  @default(false)
+  
+  creado_por_id       Int?
+  creado_por          Usuario? @relation(fields: [creado_por_id], references: [id])
+  
+  fecha_creacion      DateTime @default(now())
+  fecha_actualizacion DateTime @default(now()) @updatedAt
+
+  @@map("productos")
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  usuario_id  Int?
+  usuario     Usuario? @relation(fields: [usuario_id], references: [id])
+  
+  accion      String   @db.VarChar(50) // CREATE, READ, UPDATE, DELETE, LOGIN, MFA_VERIFY
+  recurso     String?  @db.VarChar(50) // producto, rol, usuario
+  recurso_id  Int?
+  detalles    Json?
+  ip_address  String?  @db.VarChar(45)
+  fecha       DateTime @default(now())
+
+  @@map("audit_log")
+}

@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "./tailwind-vars.css";
+
+@layer base {
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+  body {
+    background-color: var(--color-midnight-abyss);
+    color: var(--color-comet);
+    font-family: var(--font-untitled-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-aeonikpro);
+    color: var(--color-ghost-white);
+  }
+}
+
+/* Base Utility Classes for AuthKit Styling */
+@layer utilities {
+  .glass-card {
+    background-color: rgba(186, 214, 247, 0.03);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-subtle-4);
+  }
+
+  .login-card {
+    background-color: rgba(5, 6, 15, 0.97);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-subtle-6);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-shake {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+}
